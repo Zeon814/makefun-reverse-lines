@@ -32,15 +32,23 @@ function reverseLines(buf: Buffer): Buffer {
   return out;
 }
 
-const inDir = process.env.MAKEFUN_INPUT_DIR ?? "/input";
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const cliPath = process.argv[2];
+if (cliPath !== undefined) {
+  const result = reverseLines(readFileSync(cliPath));
+  if (result.length > 0) {
+    writeFileSync(1, result);
+  }
+} else {
+  const inDir = process.env.MAKEFUN_INPUT_DIR ?? "/input";
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-const files = readdirSync(inDir);
-if (files.length !== 1 || !files[0].endsWith(".in")) {
-  throw new Error(`Expected single .in file in ${inDir}, got: ${files.join(", ")}`);
+  const files = readdirSync(inDir);
+  if (files.length !== 1 || !files[0].endsWith(".in")) {
+    throw new Error(`Expected single .in file in ${inDir}, got: ${files.join(", ")}`);
+  }
+
+  const name = files[0];
+  const id = name.slice(0, -3);
+  const buf = readFileSync(`${inDir}/${name}`);
+  writeFileSync(`${outDir}/${id}.out`, reverseLines(buf));
 }
-
-const name = files[0];
-const id = name.slice(0, -3);
-const buf = readFileSync(`${inDir}/${name}`);
-writeFileSync(`${outDir}/${id}.out`, reverseLines(buf));
